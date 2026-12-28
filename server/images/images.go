@@ -12,6 +12,7 @@ import (
 	"io"
 	"mime/multipart"
 	"net/http"
+	"net/textproto"
 
 	"golang.org/x/image/draw"
 	_ "golang.org/x/image/webp" // TODO: https://github.com/golang/go/issues/40173
@@ -28,7 +29,10 @@ func Upload(ctx context.Context, pngBytes []byte, postEndpoint string, imageFiel
 	logger.Info("Uploading image")
 	var body bytes.Buffer
 	writer := multipart.NewWriter(&body)
-	fileField, err := writer.CreateFormFile(imageFieldName, "image.png")
+	partHeader := make(textproto.MIMEHeader)
+	partHeader.Set("Content-Disposition", fmt.Sprintf(`form-data; name="%s"; filename="image.png"`, imageFieldName))
+	partHeader.Set("Content-Type", "image/png")
+	fileField, err := writer.CreatePart(partHeader)
 	if err != nil {
 		return nil, fmt.Errorf("create form file: %w", err)
 	}

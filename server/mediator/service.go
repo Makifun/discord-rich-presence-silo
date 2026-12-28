@@ -16,7 +16,10 @@ import (
 	"time"
 )
 
-const maxUploadAttempts = 5
+const (
+	imageUploadWaitTimeout     = 2 * time.Second
+	imageUploadFailureCooldown = 30 * time.Second
+)
 
 type ImageService interface {
 	Upload(ctx context.Context, pngBytes []byte) (string, error)
@@ -348,6 +351,7 @@ type pendingUpload struct {
 }
 
 var pendingUploads = map[string]*pendingUpload{}
+var failedUploads = map[string]time.Time{}
 var pendingUploadsMu sync.Mutex
 
 func (s *Service) getUploadedImageUrl(ctx context.Context, thumb string, sourceUrl string, headers map[string]string) string { //nolint:contextcheck // Image upload has to continue in the background so don't inherit the context
@@ -355,57 +359,63 @@ func (s *Service) getUploadedImageUrl(ctx context.Context, thumb string, sourceU
 		return ""
 	}
 	cacheKey := fmt.Sprintf("%s:%t:%d", thumb, s.imagesConfig.FitInSquare, s.imagesConfig.MaxSize)
-	ctx, cancel := context.WithTimeout(ctx, time.Duration(s.imagesConfig.UploadTimeoutSeconds)*time.Second)
-	defer cancel()
-	for attempt := 1; attempt <= maxUploadAttempts; attempt++ {
-		if cached := s.cacheService.Get(cacheKey); cached != "" {
-			return cached
-		}
-		pendingUploadsMu.Lock()
-		result, ok := pendingUploads[cacheKey]
-		if !ok {
-			logger.Debug("Initiating upload for image %q", thumb)
-			result = &pendingUpload{done: make(chan struct{}), url: ""}
-			pendingUploads[cacheKey] = result
-			imgCtx, cancel := context.WithTimeout(context.Background(), time.Duration(s.imagesConfig.UploadTimeoutSeconds)*time.Second)
-			go func() {
-				defer cancel()
-				defer func() {
-					pendingUploadsMu.Lock()
-					delete(pendingUploads, cacheKey)
-					pendingUploadsMu.Unlock()
-					close(result.done)
-				}()
-				pngBytes, err := images.GetPngBytes(imgCtx, sourceUrl, s.imagesConfig.FitInSquare, s.imagesConfig.MaxSize, headers)
-				if err != nil {
-					logger.Error(err, "Failed to get image %q for uploading", thumb)
-					return
-				}
-				newUrl, err := s.imageService.Upload(imgCtx, pngBytes)
-				if err != nil || newUrl == "" {
-					logger.Error(err, "Failed to upload image %q", thumb)
-					return
-				}
-				if err := s.cacheService.Set(cacheKey, newUrl, s.imageService.Lifespan()); err != nil {
-					logger.Error(err, "Failed to add uploaded image %q URL to cache", thumb)
-				}
-				result.url = newUrl
-			}()
-		}
-		pendingUploadsMu.Unlock()
-		select {
-		case <-ctx.Done():
-			return ""
-		case <-result.done:
-			if result.url != "" {
-				return result.url
-			}
-			select {
-			case <-ctx.Done():
-				return ""
-			case <-time.After(1 * time.Second):
-			}
+	if cached := s.cacheService.Get(cacheKey); cached != "" {
+		return cached
+	}
+	now := time.Now()
+	pendingUploadsMu.Lock()
+	for key, until := range failedUploads {
+		if !now.Before(until) {
+			delete(failedUploads, key)
 		}
 	}
-	return ""
+	if failedUntil, ok := failedUploads[cacheKey]; ok && now.Before(failedUntil) {
+		pendingUploadsMu.Unlock()
+		return ""
+	}
+	result, ok := pendingUploads[cacheKey]
+	if !ok {
+		logger.Debug("Initiating upload for image %q", thumb)
+		result = &pendingUpload{done: make(chan struct{}), url: ""}
+		pendingUploads[cacheKey] = result
+		imgCtx, cancel := context.WithTimeout(context.Background(), time.Duration(s.imagesConfig.UploadTimeoutSeconds)*time.Second)
+		go func() {
+			defer cancel()
+			defer func() {
+				pendingUploadsMu.Lock()
+				delete(pendingUploads, cacheKey)
+				if result.url == "" {
+					failedUploads[cacheKey] = time.Now().Add(imageUploadFailureCooldown)
+				} else {
+					delete(failedUploads, cacheKey)
+				}
+				pendingUploadsMu.Unlock()
+				close(result.done)
+			}()
+			pngBytes, err := images.GetPngBytes(imgCtx, sourceUrl, s.imagesConfig.FitInSquare, s.imagesConfig.MaxSize, headers)
+			if err != nil {
+				logger.Error(err, "Failed to get image %q for uploading", thumb)
+				return
+			}
+			newUrl, err := s.imageService.Upload(imgCtx, pngBytes)
+			if err != nil || newUrl == "" {
+				logger.Error(err, "Failed to upload image %q, continuing without image", thumb)
+				return
+			}
+			if err := s.cacheService.Set(cacheKey, newUrl, s.imageService.Lifespan()); err != nil {
+				logger.Error(err, "Failed to add uploaded image %q URL to cache", thumb)
+			}
+			result.url = newUrl
+		}()
+	}
+	pendingUploadsMu.Unlock()
+	waitTimeout := min(imageUploadWaitTimeout, time.Duration(s.imagesConfig.UploadTimeoutSeconds)*time.Second)
+	waitCtx, cancel := context.WithTimeout(ctx, waitTimeout)
+	defer cancel()
+	select {
+	case <-waitCtx.Done():
+		return ""
+	case <-result.done:
+		return result.url
+	}
 }
