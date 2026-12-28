@@ -1,0 +1,92 @@
+{
+	"folders": [
+		{
+			"path": ".",
+			"name": "discord-rich-presence-silo"
+		}
+	],
+	"settings": {
+		"git.autofetch": true,
+		"git.autofetchPeriod": 180,
+		"editor.formatOnSave": true,
+		"terminal.integrated.tabs.enabled": true,
+		"terminal.integrated.tabs.description": "butt",
+		"terminal.integrated.enablePersistentSessions": true,
+		"terminal.integrated.persistentSessionReviveProcess": "onExitAndWindowClose"
+	},
+	"extensions": {
+		"recommendations": [
+			"jnoortheen.nix-ide",
+		]
+	},
+	"tasks": {
+		"version": "2.0.0",
+		"tasks": [
+			{
+				"label": "opencode-sandbox",
+				"type": "process",
+				"command": "zsh",
+				"args": [
+					"-ic",
+					"opencode-sandbox"
+				],
+				"options": {
+					"cwd": "${workspaceFolder:discord-rich-presence-silo}"
+				},
+				"isBackground": true,
+				"icon": {
+					"id": "robot",
+					"color": "terminal.ansiMagenta"
+				},
+				"presentation": {
+					"reveal": "always",
+					"panel": "new",
+					"echo": false
+				},
+				"problemMatcher": [],
+				"runOptions": {
+					"instanceLimit": 1
+				}
+			},
+			{
+				"label": "discord-rich-presence-silo",
+				"type": "process",
+				"command": "zsh",
+				"isBackground": true,
+				"options": {
+					"cwd": "${workspaceFolder:discord-rich-presence-silo}"
+				},
+				"icon": {
+					"id": "home",
+					"color": "terminal.ansiWhite"
+				},
+				"presentation": {
+					"reveal": "silent",
+					"panel": "new",
+					"echo": false
+				},
+				"problemMatcher": [],
+				"runOptions": {
+					"instanceLimit": 1
+				}
+			},
+			{
+				"label": "Open All Terminals",
+				"dependsOn": [
+					"opencode-sandbox",
+					"discord-rich-presence-silo"
+				],
+				"dependsOrder": "parallel",
+				"runOptions": {
+					"runOn": "folderOpen",
+					"instanceLimit": 1
+				},
+				"presentation": {
+					"reveal": "never",
+					"echo": false
+				},
+				"problemMatcher": []
+			}
+		]
+	}
+}
