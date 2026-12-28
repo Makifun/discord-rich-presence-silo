@@ -1,4 +1,4 @@
-APP_VERSION := 3.4.0
+APP_VERSION ?= 0.0.0-dev
 
 export GOEXPERIMENT := jsonv2
 
