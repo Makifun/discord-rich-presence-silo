@@ -27,7 +27,7 @@ install-deps: install-deps-web install-deps-server
 install-deps-web:
 	@"$(MAKE)" -C web install-deps
 install-deps-server:
-	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@c0d3ddc9cf3faa61a4e378e879ece580256d76e5
+	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
 
 upgrade-deps: upgrade-deps-web upgrade-deps-server
 upgrade-deps-web:

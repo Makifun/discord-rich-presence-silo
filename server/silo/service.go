@@ -217,23 +217,23 @@ type catalogCache struct {
 	items map[string]CatalogItem
 }
 
-func (c *catalogCache) get(ctx context.Context, client *Client, contentID string) (*CatalogItem, error) {
+func (c *catalogCache) get(ctx context.Context, client *Client, contentID string) (CatalogItem, bool, error) {
 	if contentID == "" {
-		return nil, nil
+		return CatalogItem{}, false, nil
 	}
 	if item, ok := c.items[contentID]; ok {
-		return &item, nil
+		return item, true, nil
 	}
 	items, err := client.GetCatalogItems(ctx, []string{contentID})
 	if err != nil {
-		return nil, fmt.Errorf("fetch metadata for %q: %w", contentID, err)
+		return CatalogItem{}, false, fmt.Errorf("fetch metadata for %q: %w", contentID, err)
 	}
 	item, ok := items[contentID]
 	if !ok {
-		return nil, nil
+		return CatalogItem{}, false, nil
 	}
 	c.items[contentID] = item
-	return &item, nil
+	return item, true, nil
 }
 
 func buildActivity(ctx context.Context, client *Client, cache *catalogCache, session Session, now time.Time) (*Activity, error) {
@@ -265,7 +265,7 @@ func buildActivity(ctx context.Context, client *Client, cache *catalogCache, ses
 		GetThumbUrl:       client.GetThumbUrl,
 	}
 
-	item, err := cache.get(ctx, client, session.MediaItemID)
+	item, hasItem, err := cache.get(ctx, client, session.MediaItemID)
 	if err != nil {
 		return nil, err
 	}
@@ -279,8 +279,8 @@ func buildActivity(ctx context.Context, client *Client, cache *catalogCache, ses
 			DurationMs: durationMs,
 			SessionKey: session.SessionID,
 		}
-		if item != nil {
-			applyCatalogItem(&metadata, *item)
+		if hasItem {
+			applyCatalogItem(&metadata, item)
 			metadata.Type = "movie"
 			if item.Title == "" {
 				metadata.Title = session.MediaTitle
@@ -305,8 +305,8 @@ func buildActivity(ctx context.Context, client *Client, cache *catalogCache, ses
 		seriesTitle := session.SeriesTitle
 		seriesID := ""
 		seriesPoster := session.PosterURL
-		if item != nil {
-			applyCatalogItem(&episodeMeta, *item)
+		if hasItem {
+			applyCatalogItem(&episodeMeta, item)
 			episodeMeta.Type = "episode"
 			if item.Title != "" {
 				episodeMeta.Title = item.Title
@@ -338,12 +338,12 @@ func buildActivity(ctx context.Context, client *Client, cache *catalogCache, ses
 			Thumb: seriesPoster,
 		}
 		if seriesID != "" {
-			series, err := cache.get(ctx, client, seriesID)
+			series, hasSeries, err := cache.get(ctx, client, seriesID)
 			if err != nil {
 				return nil, err
 			}
-			if series != nil {
-				applyCatalogItem(&seriesMeta, *series)
+			if hasSeries {
+				applyCatalogItem(&seriesMeta, series)
 				seriesMeta.Type = "series"
 				if series.Title == "" {
 					seriesMeta.Title = seriesTitle

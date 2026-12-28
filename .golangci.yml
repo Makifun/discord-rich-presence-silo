@@ -6,6 +6,10 @@ linters:
     - depguard
     - err113
     - exhaustruct
+    - exhaustruct_v5
+    - errchkjson
+    - modernize
+    - recvcheck
     - funcorder
     - funlen
     - gochecknoglobals
