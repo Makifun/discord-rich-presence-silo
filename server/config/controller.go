@@ -2,7 +2,7 @@ package config
 
 import (
 	"context"
-	"drpp/server/api"
+	"drps/server/api"
 	"net/http"
 )
 

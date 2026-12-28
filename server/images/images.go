@@ -3,7 +3,7 @@ package images
 import (
 	"bytes"
 	"context"
-	"drpp/server/logger"
+	"drps/server/logger"
 	"fmt"
 	"image"
 	_ "image/gif"

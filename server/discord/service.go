@@ -2,8 +2,8 @@ package discord
 
 import (
 	"bytes"
-	"drpp/server/config"
-	"drpp/server/logger"
+	"drps/server/config"
+	"drps/server/logger"
 	"encoding/binary"
 	"encoding/json/v2"
 	"errors"

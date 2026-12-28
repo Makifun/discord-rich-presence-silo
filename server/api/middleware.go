@@ -1,7 +1,7 @@
 package api
 
 import (
-	"drpp/server/logger"
+	"drps/server/logger"
 	"errors"
 	"fmt"
 	"net"
@@ -80,7 +80,7 @@ func securityMiddleware(next http.Handler) http.Handler {
 		w.Header().Set("Strict-Transport-Security", "max-age=63072000; includeSubdomains")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "DENY")
-		w.Header().Set("Content-Security-Policy", "frame-ancestors 'none'; default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://plex.tv https://clients.plex.tv")
+		w.Header().Set("Content-Security-Policy", "frame-ancestors 'none'; default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'")
 		next.ServeHTTP(w, r)
 	})
 }

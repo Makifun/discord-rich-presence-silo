@@ -31,9 +31,9 @@ export const commonTemplateVariables: TemplateVariable[] = [
 	},
 	{ name: "LibraryName", description: "Library name" },
 	{ name: "ElapsedDurationMs", description: "Elapsed playback time in milliseconds" },
-	{ name: "Item", description: "Raw item object from Plex" },
-	{ name: "ParentItem", description: "Raw parent item object from Plex" },
-	{ name: "GrandparentItem", description: "Raw grandparent item object from Plex" },
+	{ name: "Item", description: "Raw item object from Silo" },
+	{ name: "ParentItem", description: "Raw parent item object from Silo" },
+	{ name: "GrandparentItem", description: "Raw grandparent item object from Silo" },
 ];
 
 export const templateVariableGroups: TemplateVariableGroup[] = [
@@ -134,7 +134,7 @@ export const templateFunctions: TemplateFunction[] = [
 	},
 	{
 		name: "formatGenres",
-		signature: "formatGenres(genres []plex.Genre, delimiter string, maxGenres int)",
+		signature: "formatGenres(genres []silo.Genre, delimiter string, maxGenres int)",
 		example: '{{ formatGenres .Item.Genres ", " 3 }}',
 		description: (
 			<span>

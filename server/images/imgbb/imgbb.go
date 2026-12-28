@@ -2,7 +2,7 @@ package imgbb
 
 import (
 	"context"
-	"drpp/server/images"
+	"drps/server/images"
 	"encoding/json/v2"
 	"fmt"
 	"strconv"

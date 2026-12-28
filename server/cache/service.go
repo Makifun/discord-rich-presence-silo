@@ -2,8 +2,8 @@ package cache
 
 import (
 	"bytes"
-	"drpp/server/fileutil"
-	"drpp/server/logger"
+	"drps/server/fileutil"
+	"drps/server/logger"
 	"encoding/json" // TODO: Use encoding/json/v2
 	"errors"
 	"fmt"

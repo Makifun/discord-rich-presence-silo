@@ -5,8 +5,8 @@ import { FormFields } from "@/config/FormFields";
 import { configSchema } from "@/config/schema";
 import { TemplateModalProvider } from "@/config/TemplateModalProvider";
 import { type Config } from "@/config/types";
-import { usePlexAuth } from "@/plex/PlexAuthContext";
-import { PlexAuthProvider } from "@/plex/PlexAuthProvider";
+import { type SiloServerConfig, useSiloAuth } from "@/silo/SiloAuthContext";
+import { SiloAuthProvider } from "@/silo/SiloAuthProvider";
 import { Alert, Button, Divider, Flex, Paper, Skeleton, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconAlertTriangle, IconInfoCircle, IconPlus } from "@tabler/icons-react";
@@ -19,11 +19,11 @@ export function ConfigEditor() {
 		queryFn: getConfig,
 	});
 	return config.data ? (
-		<PlexAuthProvider>
+		<SiloAuthProvider>
 			<TemplateModalProvider>
 				<Form config={config.data} />
 			</TemplateModalProvider>
-		</PlexAuthProvider>
+		</SiloAuthProvider>
 	) : config.isError ? (
 		<Alert color="red" icon={<IconInfoCircle />} radius={0} title="Failed to fetch configuration" variant="light" w="50%">
 			{config.error.message}
@@ -51,7 +51,7 @@ function Form({ config }: { config: Config }) {
 						additionalDetails.push(detail);
 						continue;
 					}
-					// Convert field name, e.g. Plex.Users[0].Token -> plex.users.0.token
+					// Convert field name, e.g. Silo.Servers[0].ApiKey -> silo.servers.0.apiKey
 					const name = detailSplit[0]
 						.split(".")
 						.map((part) => part.charAt(0).toLowerCase() + part.slice(1))
@@ -81,26 +81,27 @@ function Form({ config }: { config: Config }) {
 		setConfig.mutate(config);
 	});
 
-	function addUser(token: string, serverName: string) {
+	function addServer(connection: SiloServerConfig) {
 		// Using getValues and setValues, because using useFieldArray in this component creates an independent state instead of sharing state with the field array in the nested ArrayField component
 		// https://github.com/orgs/react-hook-form/discussions/10141
-		const users = getValues("plex.users");
-		const user = getDefaultValueForSchema(configSchema.fields.plex.fields.users.itemSchema);
-		user.token = token;
-		const server = getDefaultValueForSchema(configSchema.fields.plex.fields.users.itemSchema.fields.servers.itemSchema);
-		server.name = serverName;
-		user.servers.push(server);
-		setValue("plex.users", [...users, user], { shouldDirty: true });
+		const servers = getValues("silo.servers");
+		const server = getDefaultValueForSchema(configSchema.fields.silo.fields.servers.itemSchema);
+		server.name = connection.name;
+		server.url = connection.url;
+		server.apiKey = connection.apiKey;
+		server.userId = connection.userId;
+		server.profileId = connection.profileId;
+		setValue("silo.servers", [...servers, server], { shouldDirty: true });
 		void submitForm();
 	}
 
-	const plexAuth = usePlexAuth();
+	const siloAuth = useSiloAuth();
 
-	function initiatePlexAuth() {
-		plexAuth(addUser);
+	function initiateSiloAuth() {
+		siloAuth(addServer);
 	}
 
-	const noServers = useWatch({ control, name: "plex.users", compute: (users) => users.length === 0 || users.every((user) => user.servers.length === 0) });
+	const noServers = useWatch({ control, name: "silo.servers", compute: (servers) => servers.length === 0 });
 
 	return (
 		<Flex component="form" direction="column" onSubmit={submitForm} w="50%">
@@ -120,15 +121,15 @@ function Form({ config }: { config: Config }) {
 								<IconAlertTriangle color="orange" size={16} style={{ marginTop: 2 }} />
 								<Text fw={500}>Setup Incomplete</Text>
 							</Flex>
-							<Text size="sm">Add a Plex user and server to finish setting up.</Text>
+							<Text size="sm">Add a Silo server to finish setting up.</Text>
 						</Flex>
-						<Button leftSection={<IconPlus size={16} />} onClick={initiatePlexAuth}>
-							Add User
+						<Button leftSection={<IconPlus size={16} />} onClick={initiateSiloAuth}>
+							Add Server
 						</Button>
 					</Flex>
 				</Paper>
 			)}
-			<button id="start-plex-auth" onClick={initiatePlexAuth} style={{ display: "none" }} type="button" />
+			<button id="start-silo-auth" onClick={initiateSiloAuth} style={{ display: "none" }} type="button" />
 			<Divider />
 			<FormFields control={control} />
 		</Flex>

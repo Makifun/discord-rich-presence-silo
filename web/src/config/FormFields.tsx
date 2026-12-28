@@ -146,15 +146,15 @@ function ArrayField<T extends FieldValues, S extends unknown[]>({ name, control,
 					{error && <Input.Error mt="xs">{error}</Input.Error>}
 				</Box>
 				<Flex align="center" gap="md">
-					{name === "plex.users" && (
+					{name === "silo.servers" && (
 						<Button
 							leftSection={<IconPlus size={16} />}
 							onClick={() => {
-								document.getElementById("start-plex-auth")?.click(); // TODO: This is a bit hacky
+								document.getElementById("start-silo-auth")?.click(); // TODO: This is a bit hacky
 							}}
 							variant="outline"
 						>
-							Add (Plex Auth Flow)
+							Add (Silo Setup)
 						</Button>
 					)}
 					<Button
@@ -164,7 +164,7 @@ function ArrayField<T extends FieldValues, S extends unknown[]>({ name, control,
 						}}
 						variant="outline"
 					>
-						Add{name === "plex.users" ? " (Manual)" : ""}
+						Add{name === "silo.servers" ? " (Manual)" : ""}
 					</Button>
 				</Flex>
 			</Flex>

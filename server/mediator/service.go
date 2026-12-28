@@ -2,12 +2,12 @@ package mediator
 
 import (
 	"context"
-	"drpp/server/cache"
-	"drpp/server/config"
-	"drpp/server/discord"
-	"drpp/server/images"
-	"drpp/server/logger"
-	"drpp/server/plex"
+	"drps/server/cache"
+	"drps/server/config"
+	"drps/server/discord"
+	"drps/server/images"
+	"drps/server/logger"
+	"drps/server/silo"
 	"encoding/json/v2"
 	"fmt"
 	"net/url"
@@ -25,7 +25,7 @@ type ImageService interface {
 
 type Service struct {
 	discordService *discord.Service
-	plexServices   []*plex.Service
+	siloServices   []*silo.Service
 	cacheService   *cache.Service
 	imageService   ImageService
 	imagesConfig   config.Images
@@ -36,7 +36,7 @@ type Service struct {
 	stateChangedAtMs int64
 	stopTimer        *time.Timer
 
-	activityCh chan *plex.Activity
+	activityCh chan *silo.Activity
 	mu         sync.Mutex
 	cancel     context.CancelFunc
 	wg         sync.WaitGroup
@@ -44,7 +44,7 @@ type Service struct {
 
 func NewService(
 	discordService *discord.Service,
-	plexServices []*plex.Service,
+	siloServices []*silo.Service,
 	cacheService *cache.Service,
 	imageService ImageService,
 	imagesConfig config.Images,
@@ -52,7 +52,7 @@ func NewService(
 ) *Service {
 	return &Service{
 		discordService: discordService,
-		plexServices:   plexServices,
+		siloServices:   siloServices,
 		cacheService:   cacheService,
 		imageService:   imageService,
 		imagesConfig:   imagesConfig,
@@ -66,9 +66,9 @@ func (s *Service) Start() {
 	if s.cancel != nil {
 		return
 	}
-	s.activityCh = make(chan *plex.Activity, 1)
-	for _, plexService := range s.plexServices {
-		plexService.Start(s.plexCallback)
+	s.activityCh = make(chan *silo.Activity, 1)
+	for _, siloService := range s.siloServices {
+		siloService.Start(s.siloCallback)
 	}
 	var ctx context.Context
 	ctx, s.cancel = context.WithCancel(context.Background())
@@ -103,7 +103,7 @@ func (s *Service) Start() {
 				handlerWg.Add(1)
 				handlerCtx, cancelHandler = context.WithCancel(ctx) //nolint:fatcontext
 				go func(handlerCtx context.Context, cancelHandler context.CancelFunc) {
-					s.handlePlexActivity(handlerCtx, activity)
+					s.handleSiloActivity(handlerCtx, activity)
 					cancelHandler()
 					handlerWg.Done()
 				}(handlerCtx, cancelHandler)
@@ -120,8 +120,8 @@ func (s *Service) Stop() {
 	}
 	s.cancel()
 	s.cancel = nil
-	for _, plexService := range s.plexServices {
-		plexService.Stop()
+	for _, siloService := range s.siloServices {
+		siloService.Stop()
 	}
 	close(s.activityCh)
 	s.wg.Wait()
@@ -155,7 +155,7 @@ func (s *Service) clearStopTimer() {
 	s.stopTimer = nil
 }
 
-func (s *Service) plexCallback(activity *plex.Activity) {
+func (s *Service) siloCallback(activity *silo.Activity) {
 	// Drain any stale pending activity
 	select {
 	case <-s.activityCh:
@@ -168,7 +168,7 @@ func (s *Service) plexCallback(activity *plex.Activity) {
 	}
 }
 
-func (s *Service) handlePlexActivity(ctx context.Context, activity *plex.Activity) {
+func (s *Service) handleSiloActivity(ctx context.Context, activity *silo.Activity) {
 	activityJson, _ := json.Marshal(activity)
 	logger.Info("Activity: %s", activityJson)
 	s.stateMu.Lock()

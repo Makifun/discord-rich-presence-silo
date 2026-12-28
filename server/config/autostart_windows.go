@@ -14,7 +14,7 @@ import (
 
 const (
 	registryKeyPath       = `Software\Microsoft\Windows\CurrentVersion\Run`
-	registryValueName     = "DRPP"
+	registryValueName     = "DRPS"
 	disableWebUiLaunchArg = "--disable-web-ui-launch"
 )
 

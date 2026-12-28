@@ -3,8 +3,8 @@
 package main
 
 import (
-	"drpp/server/discord"
-	"drpp/server/logger"
+	"drps/server/discord"
+	"drps/server/logger"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -15,9 +15,9 @@ import (
 )
 
 var (
-	uid               = getEnvInt("DRPP_UID", -1)
-	gid               = getEnvInt("DRPP_GID", -1)
-	noRuntimeDirChown = getEnvBool("DRPP_NO_RUNTIME_DIR_CHOWN", false)
+	uid               = getEnvInt("DRPS_UID", -1)
+	gid               = getEnvInt("DRPS_GID", -1)
+	noRuntimeDirChown = getEnvBool("DRPS_NO_RUNTIME_DIR_CHOWN", false)
 )
 
 func setupContainer() {
@@ -38,7 +38,7 @@ func setupContainer() {
 	uid, gid := uid, gid
 	var owner string
 	if uid == -1 || gid == -1 {
-		logger.Warning("Environment variable(s) DRPP_UID and/or DRPP_GID are/is not set. Manually ensure appropriate ownership of the runtime directory.")
+		logger.Warning("Environment variable(s) DRPS_UID and/or DRPS_GID are/is not set. Manually ensure appropriate ownership of the runtime directory.")
 		stat, ok := info.Sys().(*syscall.Stat_t)
 		if !ok {
 			logger.Fatal(nil, "Failed to get UID/GID from runtime directory stat info")
@@ -49,7 +49,7 @@ func setupContainer() {
 	} else {
 		owner = fmt.Sprintf("%d:%d", uid, gid)
 		if noRuntimeDirChown {
-			logger.Warning("Environment variable DRPP_NO_RUNTIME_DIR_CHOWN is set to true. Manually ensure appropriate ownership of the runtime directory.")
+			logger.Warning("Environment variable DRPS_NO_RUNTIME_DIR_CHOWN is set to true. Manually ensure appropriate ownership of the runtime directory.")
 		} else {
 			if err := os.Chmod(discord.RuntimeDirectoryPath, 0o700); err != nil { //nolint:gosec
 				logger.Warning("Failed to chmod runtime directory: %v", err)

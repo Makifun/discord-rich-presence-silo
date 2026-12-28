@@ -15,7 +15,7 @@ build-server-%:
 	$(eval OSARCH := $(subst -, ,$*))
 	$(eval GOOS := $(word 1,$(OSARCH)))
 	$(eval GOARCH := $(word 2,$(OSARCH)))
-	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -ldflags "-buildid= -s -w -X main.version=$(APP_VERSION)$(if $(filter windows,$(GOOS)), -H windowsgui,)" -trimpath -o out/$(GOOS)-$(GOARCH)/drpp$(if $(filter windows,$(GOOS)),.exe,) ./server/main
+	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -ldflags "-buildid= -s -w -X main.version=$(APP_VERSION)$(if $(filter windows,$(GOOS)), -H windowsgui,)" -trimpath -o out/$(GOOS)-$(GOARCH)/drps$(if $(filter windows,$(GOOS)),.exe,) ./server/main
 
 clean: clean-web clean-server
 clean-web:

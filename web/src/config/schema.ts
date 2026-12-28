@@ -98,7 +98,7 @@ export const configSchema: ObjectSchema<Config> = {
 				idleTimeoutSeconds: {
 					type: "number",
 					label: "Idle Timeout",
-					description: "Seconds to wait before clearing Rich Presence when no activity is detected (when Plex unexpectedly stops sending updates)",
+					description: "Seconds to wait before clearing Rich Presence when no activity is detected (when Silo unexpectedly stops sending updates)",
 					defaultValue: 25,
 				},
 				displayRules: {
@@ -252,16 +252,16 @@ export const configSchema: ObjectSchema<Config> = {
 				},
 			},
 		},
-		plex: {
+		silo: {
 			type: "object",
-			label: "Plex Settings",
+			label: "Silo Settings",
 			fields: {
-				users: {
+				servers: {
 					type: "array",
-					label: "Users",
+					label: "Servers",
 					itemSchema: {
 						type: "object",
-						label: "User",
+						label: "Server",
 						fields: {
 							enabled: {
 								type: "boolean",
@@ -272,80 +272,70 @@ export const configSchema: ObjectSchema<Config> = {
 							name: {
 								type: "string",
 								label: "Name",
-								description: "Name for this user (for your reference)",
+								description: "Friendly name for this monitored user/server (for your reference)",
 							},
-							token: {
+							url: {
 								type: "string",
-								label: "Token",
-								description: "Plex authentication token (X-Plex-Token)",
+								label: "Server URL",
+								description: "URL of the Silo Server. Example: http://127.0.0.1:8090",
+							},
+							apiKey: {
+								type: "string",
+								label: "API Key",
+								description: "Silo administrator API key with the admin:monitor:read scope (or an unscoped admin key)",
 								masked: true,
 							},
-							servers: {
+							userId: {
+								type: "string",
+								label: "User ID",
+								description: "ID of the Silo account to monitor. Filled in by the setup flow.",
+							},
+							profileId: {
+								type: "string",
+								label: "Profile ID",
+								description: "Optional ID of the household profile to monitor. Leave empty to monitor all profiles on the account.",
+							},
+							blacklistedLibraries: {
 								type: "array",
-								label: "Servers",
+								label: "Blacklisted Library IDs",
+								description: "Playback from these libraries will be ignored",
 								itemSchema: {
-									type: "object",
-									label: "Server",
-									fields: {
-										enabled: {
-											type: "boolean",
-											label: "Enabled",
-											defaultValue: true,
-											hideDefaultValue: true,
-										},
-										name: {
-											type: "string",
-											label: "Name",
-											description: "Friendly name of the server. Can be found/set in the Plex Web App under Settings > Server Settings > General > Friendly Name.",
-										},
-										url: {
-											type: "string",
-											label: "URL",
-											description: "URL of the server. Auto-detected if left empty. Example: http://127.0.0.1:32400",
-										},
-										listenForUser: {
-											type: "string",
-											label: "Target Username",
-											description: "If the current user is the server owner, only alerts from this username will be processed. The current user's username is used if this is empty.",
-										},
-										blacklistedLibraries: {
-											type: "array",
-											label: "Blacklisted Libraries",
-											description: "Alerts from these libraries will be ignored",
-											itemSchema: {
-												type: "string",
-												label: "Library Name",
-											},
-										},
-										whitelistedLibraries: {
-											type: "array",
-											label: "Whitelisted Libraries",
-											description: "If set, only alerts from these libraries will be processed",
-											itemSchema: {
-												type: "string",
-												label: "Library Name",
-											},
-										},
-										requestTimeoutSeconds: {
-											type: "number",
-											label: "Request Timeout",
-											description: "Seconds to wait before giving up on requests to this server",
-											defaultValue: 10,
-										},
-										retryIntervalSeconds: {
-											type: "number",
-											label: "Retry Interval",
-											description: "Seconds to wait before retrying connection after a failure",
-											defaultValue: 5,
-										},
-										maxRetriesBeforeExit: {
-											type: "number",
-											label: "Max Retries Before Exit",
-											description: "The maximum number of connection retries before the application exits. Use -1 to retry indefinitely.",
-											defaultValue: -1,
-										},
-									},
+									type: "string",
+									label: "Library ID",
 								},
+							},
+							whitelistedLibraries: {
+								type: "array",
+								label: "Whitelisted Library IDs",
+								description: "If set, only playback from these libraries will be processed",
+								itemSchema: {
+									type: "string",
+									label: "Library ID",
+								},
+							},
+							pollIntervalSeconds: {
+								type: "number",
+								label: "Poll Interval",
+								description: "Seconds between session checks. Lower values update faster but send more requests to the server and Discord",
+								defaultValue: 5,
+							},
+							requestTimeoutSeconds: {
+								type: "number",
+								label: "Request Timeout",
+								description: "Seconds to wait before giving up on requests to this server",
+								defaultValue: 10,
+							},
+							retryIntervalSeconds: {
+								type: "number",
+								label: "Retry Interval",
+								description: "Seconds to wait before retrying connection after a failure",
+								defaultValue: 5,
+							},
+							maxRetriesBeforeExit: {
+								type: "number",
+								label: "Max Retries Before Exit",
+								description: "The maximum number of connection retries before the application exits. Use -1 to retry indefinitely.",
+								defaultValue: -1,
 							},
 						},
 					},
@@ -361,7 +351,7 @@ function getDisplayRuleFields() {
 			type: "string",
 			label: "Activity Name",
 			template: true,
-			description: 'Shown next to "Watching" / "Listening to" in Rich Presence. If empty, defaults to app name (Plex).',
+			description: 'Shown next to "Watching" / "Listening to" in Rich Presence. If empty, defaults to app name.',
 		},
 		details: {
 			type: "string",

@@ -15,8 +15,8 @@ func runSystray(webUiAddress string, iconBytes []byte, shutdown context.CancelFu
 	runtime.LockOSThread()
 	systray.Run(func() {
 		systray.SetIcon(iconBytes)
-		systray.SetTitle("DRPP")
-		systray.SetTooltip("DRPP")
+		systray.SetTitle("DRPS")
+		systray.SetTooltip("DRPS")
 		webUiButton := systray.AddMenuItem("Web UI ("+webUiAddress+")", "Launch the web user interface")
 		systray.AddSeparator()
 		quitButton := systray.AddMenuItem("Quit", "Quit the application")

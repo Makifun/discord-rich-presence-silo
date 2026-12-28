@@ -2,7 +2,7 @@ package api
 
 import (
 	"context"
-	"drpp/server/logger"
+	"drps/server/logger"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"

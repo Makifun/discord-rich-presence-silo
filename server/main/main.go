@@ -2,18 +2,18 @@ package main
 
 import (
 	"context"
-	"drpp/server/api"
-	"drpp/server/cache"
-	"drpp/server/config"
-	"drpp/server/discord"
-	"drpp/server/images/copyparty"
-	"drpp/server/images/imgbb"
-	"drpp/server/images/imgur"
-	"drpp/server/images/litterbox"
-	"drpp/server/logger"
-	"drpp/server/mediator"
-	"drpp/server/plex"
-	"drpp/web"
+	"drps/server/api"
+	"drps/server/cache"
+	"drps/server/config"
+	"drps/server/discord"
+	"drps/server/images/copyparty"
+	"drps/server/images/imgbb"
+	"drps/server/images/imgur"
+	"drps/server/images/litterbox"
+	"drps/server/logger"
+	"drps/server/mediator"
+	"drps/server/silo"
+	"drps/web"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -47,7 +47,7 @@ func main() {
 		}
 	}
 
-	logger.Info("Discord Rich Presence for Plex (DRPP) - v%s", version)
+	logger.Info("Discord Rich Presence for Silo (DRPS) - v%s", version)
 	logger.Info("Data Directory: %s", dataDirPath)
 
 	configService, err := config.NewService(configFilePath)
@@ -55,6 +55,7 @@ func main() {
 		logger.Fatal(err, "Failed to load config")
 	}
 	configController := config.NewController(configService)
+	siloController := silo.NewController()
 	cfg := configService.Config()
 
 	cacheService, err := cache.NewService(cacheFilePath)
@@ -76,6 +77,7 @@ func main() {
 		if !disableWebUi && setupServer {
 			server = api.NewServer(shutdownCtx, fmt.Sprintf("%s:%d", cfg.Web.BindAddress, cfg.Web.BindPort), web.BuildOutput, devMode, cfg.Web.AllowedNetworks, cfg.Web.TrustedProxies)
 			configController.RegisterRoutes(server)
+			siloController.RegisterRoutes(server)
 			server.RegisterCustomRoute(logger.SseHandler, http.MethodGet, "logs")
 			go func(server *api.Server) {
 				if err := server.Start(); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -94,20 +96,15 @@ func main() {
 			}(server)
 		}
 		discordService := discord.NewService(cfg.Discord.ClientId, cfg.Discord.IpcPipeNumber, cfg.Discord.RateLimit, cfg.Discord.IpcTimeoutSeconds)
-		var plexServices []*plex.Service
-		for _, user := range cfg.Plex.Users {
-			if !user.Enabled {
+		var siloServices []*silo.Service
+		for _, serverConfig := range cfg.Silo.Servers {
+			if !serverConfig.Enabled {
 				continue
 			}
-			for _, server := range user.Servers {
-				if !server.Enabled {
-					continue
-				}
-				plexServices = append(plexServices, plex.NewService(user.Token.Value(), server, fatalShutdown))
-			}
+			siloServices = append(siloServices, silo.NewService(serverConfig, fatalShutdown))
 		}
-		if len(plexServices) == 0 {
-			logger.Warning("No active Plex servers found. Add a Plex user and server to finish setting up.")
+		if len(siloServices) == 0 {
+			logger.Warning("No active Silo servers found. Add a Silo server to finish setting up.")
 		}
 		var imageService mediator.ImageService
 		switch {
@@ -122,7 +119,7 @@ func main() {
 		}
 		mediatorService = mediator.NewService(
 			discordService,
-			plexServices,
+			siloServices,
 			cacheService,
 			imageService,
 			cfg.Images,

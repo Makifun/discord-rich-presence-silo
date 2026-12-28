@@ -1,7 +1,7 @@
-package plex
+package silo
 
 import (
-	"drpp/server/logger"
+	"drps/server/logger"
 	"fmt"
 )
 

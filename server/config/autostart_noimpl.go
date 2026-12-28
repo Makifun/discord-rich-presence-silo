@@ -4,7 +4,7 @@
 
 package config
 
-import "drpp/server/api"
+import "drps/server/api"
 
 var errUnavailable = api.ErrServiceUnavailable("Autostart is not available for this platform")
 

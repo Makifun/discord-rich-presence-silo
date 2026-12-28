@@ -1,6 +1,5 @@
 import { App } from "@/App";
 import { type ApiError } from "@/common/api";
-import { PlexAuthProgressModal } from "@/plex/PlexAuthProvider";
 import { MantineProvider } from "@mantine/core";
 import "@mantine/core/styles.css";
 import { notifications, Notifications } from "@mantine/notifications";
@@ -49,19 +48,14 @@ const queryClient = new QueryClient({
 	}),
 });
 
-const params = new URLSearchParams(window.location.search);
-if (params.has("plexAuthCallback") && window.opener) {
-	window.close();
-} else {
-	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-	createRoot(document.getElementById("root")!).render(
-		<StrictMode>
-			<QueryClientProvider client={queryClient}>
-				<MantineProvider defaultColorScheme="dark">
-					<Notifications autoClose={10000} position="top-center" transitionDuration={500} />
-					{params.has("plexAuthWaiting") ? <PlexAuthProgressModal statusText="Redirecting to Plex..." /> : <App />}
-				</MantineProvider>
-			</QueryClientProvider>
-		</StrictMode>,
-	);
-}
+// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+createRoot(document.getElementById("root")!).render(
+	<StrictMode>
+		<QueryClientProvider client={queryClient}>
+			<MantineProvider defaultColorScheme="dark">
+				<Notifications autoClose={10000} position="top-center" transitionDuration={500} />
+				<App />
+			</MantineProvider>
+		</QueryClientProvider>
+	</StrictMode>,
+);

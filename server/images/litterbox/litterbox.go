@@ -2,7 +2,7 @@ package litterbox
 
 import (
 	"context"
-	"drpp/server/images"
+	"drps/server/images"
 	"fmt"
 	"net/url"
 	"time"

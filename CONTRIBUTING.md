@@ -1,4 +1,4 @@
-# Discord Rich Presence for Plex
+# Discord Rich Presence for Silo
 
 ## Contributing
 

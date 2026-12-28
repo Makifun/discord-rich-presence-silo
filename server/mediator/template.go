@@ -2,8 +2,8 @@ package mediator
 
 import (
 	"bytes"
-	"drpp/server/logger"
-	"drpp/server/plex"
+	"drps/server/logger"
+	"drps/server/silo"
 	"fmt"
 	"regexp"
 	"strings"
@@ -13,13 +13,13 @@ import (
 	"unicode"
 )
 
-func buildTemplateData(activity *plex.Activity) map[string]any {
+func buildTemplateData(activity *silo.Activity) map[string]any {
 	data := make(map[string]any)
 	data["MediaType"] = activity.MediaType
 	data["State"] = activity.State
 	data["LibraryName"] = strings.TrimSpace(activity.Item.LibrarySectionTitle)
 	data["ElapsedDurationMs"] = activity.ElapsedDurationMs
-	addGuidUrls := func(guids []plex.Guid, prefix string) {
+	addGuidUrls := func(guids []silo.Guid, prefix string) {
 		guidMap := make(map[string]string)
 		for _, guid := range guids {
 			parts := strings.SplitN(guid.Id, "://", 2)
@@ -159,7 +159,7 @@ func formatDuration(milliseconds int64, format string) string {
 	return fmt.Sprintf(format, hours, minutes, seconds)
 }
 
-func formatGenres(genres []plex.Genre, delimiter string, maxGenres int) string {
+func formatGenres(genres []silo.Genre, delimiter string, maxGenres int) string {
 	var genreNames []string
 	for _, genre := range genres {
 		genreNames = append(genreNames, strings.TrimSpace(genre.Tag))

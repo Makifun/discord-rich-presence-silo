@@ -2,7 +2,7 @@ package config
 
 import "os"
 
-var Containerised = os.Getenv("DRPP_CONTAINERISED") == "true"
+var Containerised = os.Getenv("DRPS_CONTAINERISED") == "true"
 
 func newDefaultConfig() Config {
 	var bindAddress string

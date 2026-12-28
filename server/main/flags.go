@@ -1,8 +1,8 @@
 package main
 
 import (
-	"drpp/server/config"
-	"drpp/server/logger"
+	"drps/server/config"
+	"drps/server/logger"
 	"flag"
 	"fmt"
 	"os"
@@ -12,9 +12,9 @@ import (
 )
 
 const (
-	dataDirName         = "drpp"
+	dataDirName         = "drps"
 	relativeDataDirName = "data"
-	envVarPrefix        = "DRPP_"
+	envVarPrefix        = "DRPS_"
 )
 
 var (

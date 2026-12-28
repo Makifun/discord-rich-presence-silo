@@ -1,6 +1,6 @@
-module drpp
+module drps
 
-go 1.26
+go 1.27
 
 require (
 	fyne.io/systray v1.12.0

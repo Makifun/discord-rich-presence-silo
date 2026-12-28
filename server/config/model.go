@@ -1,7 +1,7 @@
 package config
 
 import (
-	"drpp/server/crypto"
+	"drps/server/crypto"
 	"errors"
 	"fmt"
 	"strings"
@@ -9,7 +9,7 @@ import (
 	"github.com/go-playground/validator/v10"
 )
 
-const currentVersion = 1
+const currentVersion = 2
 
 type Config struct {
 	Version int     `yaml:"version" json:"version"`
@@ -17,7 +17,7 @@ type Config struct {
 	Logger  Logger  `yaml:"logger" json:"logger"`
 	Discord Discord `yaml:"discord" json:"discord"`
 	Images  Images  `yaml:"images" json:"images"`
-	Plex    Plex    `yaml:"plex" json:"plex"`
+	Silo    Silo    `yaml:"silo" json:"silo"`
 }
 
 type Web struct {
@@ -110,27 +110,23 @@ type Copyparty struct {
 	ExpiryMinutes int           `yaml:"expiryMinutes" json:"expiryMinutes" validate:"min=0"`
 }
 
-type Plex struct {
-	Users []User `yaml:"users" json:"users" validate:"dive"`
-}
-
-type User struct {
-	Enabled bool          `yaml:"enabled" json:"enabled"`
-	Name    string        `yaml:"name" json:"name"`
-	Token   crypto.String `yaml:"token" json:"token" validate:"required"`
-	Servers []Server      `yaml:"servers" json:"servers" validate:"dive"`
+type Silo struct {
+	Servers []Server `yaml:"servers" json:"servers" validate:"dive"`
 }
 
 type Server struct {
-	Enabled               bool     `yaml:"enabled" json:"enabled"`
-	Name                  string   `yaml:"name" json:"name" validate:"required"`
-	Url                   string   `yaml:"url" json:"url" validate:"omitempty,http_url"`
-	ListenForUser         string   `yaml:"listenForUser" json:"listenForUser"`
-	BlacklistedLibraries  []string `yaml:"blacklistedLibraries" json:"blacklistedLibraries" validate:"unique,dive,required"`
-	WhitelistedLibraries  []string `yaml:"whitelistedLibraries" json:"whitelistedLibraries" validate:"unique,dive,required"`
-	RequestTimeoutSeconds int      `yaml:"requestTimeoutSeconds" json:"requestTimeoutSeconds" validate:"min=1"`
-	RetryIntervalSeconds  int      `yaml:"retryIntervalSeconds" json:"retryIntervalSeconds" validate:"min=1"`
-	MaxRetriesBeforeExit  int      `yaml:"maxRetriesBeforeExit" json:"maxRetriesBeforeExit" validate:"min=-1"`
+	Enabled               bool          `yaml:"enabled" json:"enabled"`
+	Name                  string        `yaml:"name" json:"name" validate:"required"`
+	Url                   string        `yaml:"url" json:"url" validate:"required,http_url"`
+	ApiKey                crypto.String `yaml:"apiKey" json:"apiKey" validate:"required"`
+	UserId                string        `yaml:"userId" json:"userId" validate:"required"`
+	ProfileId             string        `yaml:"profileId" json:"profileId"`
+	BlacklistedLibraries  []string      `yaml:"blacklistedLibraries" json:"blacklistedLibraries" validate:"unique,dive,required"`
+	WhitelistedLibraries  []string      `yaml:"whitelistedLibraries" json:"whitelistedLibraries" validate:"unique,dive,required"`
+	PollIntervalSeconds   int           `yaml:"pollIntervalSeconds" json:"pollIntervalSeconds" validate:"min=1"`
+	RequestTimeoutSeconds int           `yaml:"requestTimeoutSeconds" json:"requestTimeoutSeconds" validate:"min=1"`
+	RetryIntervalSeconds  int           `yaml:"retryIntervalSeconds" json:"retryIntervalSeconds" validate:"min=1"`
+	MaxRetriesBeforeExit  int           `yaml:"maxRetriesBeforeExit" json:"maxRetriesBeforeExit" validate:"min=-1"`
 }
 
 var validate = validator.New(validator.WithRequiredStructEnabled())

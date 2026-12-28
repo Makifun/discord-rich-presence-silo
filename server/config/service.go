@@ -2,9 +2,9 @@ package config
 
 import (
 	"bytes"
-	"drpp/server/api"
-	"drpp/server/fileutil"
-	"drpp/server/logger"
+	"drps/server/api"
+	"drps/server/fileutil"
+	"drps/server/logger"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"
@@ -117,47 +117,6 @@ func (s *Service) migrate(configBytes []byte) error {
 			return fmt.Errorf("write backup file atomically: %w", err)
 		}
 		logger.Info("Old config copied to %s", backupFilePath)
-		if s.config.Version < 2 {
-			if s.config.Version < 1 {
-				// v0 to v1
-				var oldConfig configV0
-				if err := s.unmarshal(configBytes, &oldConfig); err != nil {
-					return fmt.Errorf("unmarshal: %w", err)
-				}
-				if oldConfig.Display.Posters.ImgurClientId != "" {
-					if oldConfig.Display.Posters.Enabled {
-						s.config.Images.Uploaders.Imgur.Enabled = true
-						s.config.Images.Uploaders.Litterbox.Enabled = false
-					}
-					if err := s.config.Images.Uploaders.Imgur.ClientId.Set(oldConfig.Display.Posters.ImgurClientId); err != nil {
-						return fmt.Errorf("set Imgur client ID: %w", err)
-					}
-				}
-				s.config.Images.FitInSquare = oldConfig.Display.Posters.Fit
-				s.config.Images.MaxSize = oldConfig.Display.Posters.MaxSize
-				for i, userV0 := range oldConfig.Users {
-					var servers []Server
-					for _, serverV0 := range userV0.Servers {
-						servers = append(servers, Server{
-							Enabled:               true,
-							Name:                  serverV0.Name,
-							ListenForUser:         serverV0.ListenForUser,
-							BlacklistedLibraries:  serverV0.BlacklistedLibraries,
-							WhitelistedLibraries:  serverV0.WhitelistedLibraries,
-							RequestTimeoutSeconds: 10,
-							RetryIntervalSeconds:  5,
-							MaxRetriesBeforeExit:  -1,
-						})
-					}
-					user := User{Enabled: true, Servers: servers}
-					if err := user.Token.Set(userV0.Token); err != nil {
-						return fmt.Errorf("set token for user %d: %w", i, err)
-					}
-					s.config.Plex.Users = append(s.config.Plex.Users, user)
-				}
-			}
-			// For the next version increment - v1 to v2 migration logic goes here
-		}
 		s.config.Version = currentVersion
 		logger.Info("Migration successful")
 	}

@@ -4,7 +4,7 @@ export interface Config {
 	logger: Logger;
 	discord: Discord;
 	images: Images;
-	plex: Plex;
+	silo: Silo;
 }
 
 export interface Web {
@@ -97,14 +97,7 @@ export interface Copyparty {
 	expiryMinutes: number;
 }
 
-export interface Plex {
-	users: User[];
-}
-
-export interface User {
-	enabled: boolean;
-	name: string;
-	token: string;
+export interface Silo {
 	servers: Server[];
 }
 
@@ -112,9 +105,12 @@ export interface Server {
 	enabled: boolean;
 	name: string;
 	url: string;
-	listenForUser: string;
+	apiKey: string;
+	userId: string;
+	profileId: string;
 	blacklistedLibraries: string[];
 	whitelistedLibraries: string[];
+	pollIntervalSeconds: number;
 	requestTimeoutSeconds: number;
 	retryIntervalSeconds: number;
 	maxRetriesBeforeExit: number;
