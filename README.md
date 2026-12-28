@@ -2,7 +2,8 @@
 
 Discord Rich Presence for Silo (DRPS) is an application that displays your [Silo Server](https://github.com/Silo-Server/silo-server) status on [Discord](https://discord.com/) using [Rich Presence](https://docs.discord.com/developers/rich-presence/overview).
 
-[![Build Status](../../actions/workflows/release.yml/badge.svg)](../../actions/workflows/release.yml)
+[![Latest Release](https://img.shields.io/github/v/release/makifun/discord-rich-presence-silo?label=Latest%20Release)](https://github.com/makifun/discord-rich-presence-silo/releases/latest)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/makifun/discord-rich-presence-silo/release.yml?label=Build&logo=github)](https://github.com/makifun/discord-rich-presence-silo/actions/workflows/release.yml)
 
 ## Features
 
@@ -183,5 +184,5 @@ If you encounter this false positive issue, add an exception for DRPS's executab
 If you'd like to verify the safety of DRPS, everything is fully transparent:
 
 - You can inspect the complete source code in this repository.
-- The released executables are built automatically using GitHub Actions. [[Workflow Runs](../../actions/workflows/release.yml)]
+- The released executables are built automatically using GitHub Actions. [[Workflow Runs](https://github.com/makifun/discord-rich-presence-silo/actions/workflows/release.yml)]
 - GitHub generates attestations to prove that the released executables are built using the exact code and automated workflow you see in this repository.
