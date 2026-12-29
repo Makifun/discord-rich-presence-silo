@@ -114,29 +114,22 @@ When both `DRPS_UID` and `DRPS_GID` are set, DRPS changes ownership of `/run/app
 
 To run Discord in a container as well, mount a shared directory from the host into both the Discord container (as Discord's runtime directory) and the DRPS container (at `/run/app`). Ensure that the shared directory is owned by the user the containerised Discord process runs as.
 
-<details>
-
-<summary>Example</summary>
-
-**Docker Compose example using [kasmweb/discord](https://hub.docker.com/r/kasmweb/discord)**
+**Docker Compose example using [docker-discord-x11](https://github.com/Makifun/docker-discord-x11)**
 
 ```yaml
 services:
-  kasmweb-discord:
-    container_name: kasmweb-discord
-    image: kasmweb/discord:1.14.0
+  discord:
+    container_name: discord
+    image: ghcr.io/makifun/docker-discord-x11:latest
     restart: unless-stopped
     ports:
-      - 127.0.0.1:6901:6901
+      - 127.0.0.1:14500:14500
     shm_size: 512m
     environment:
-      VNC_PW: password
-      XDG_RUNTIME_DIR: /run/user/1000
+      XPRA_PASSWORD: password
     volumes:
-      - ./discord:/home/kasm-user/.config/discord
+      - ./discord:/home/discord/.config/discord
       - ./runtime:/run/user/1000
-    user: 0:0
-    entrypoint: sh -c "chown -R kasm-user:kasm-user /home/kasm-user && chmod 700 /run/user/1000 && chown -R kasm-user:kasm-user /run/user/1000 && su kasm-user -c '/dockerstartup/kasm_default_profile.sh /dockerstartup/vnc_startup.sh /dockerstartup/kasm_startup.sh'"
   drps:
     container_name: drps
     image: ghcr.io/makifun/discord-rich-presence-silo:latest
@@ -147,10 +140,8 @@ services:
       - ./data:/app/data
       - ./runtime:/run/app:ro
     depends_on:
-      - kasmweb-discord
+      - discord
 ```
-
-</details>
 
 ### Docker on Windows and macOS
 
